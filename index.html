@@ -417,8 +417,8 @@ a.btn,button.btn,.btn{position:relative;overflow:hidden}
 .face.f .btn{background:linear-gradient(#f6e2ae,#d9b46a);color:#3b2a14;border:0;font-weight:600;padding:.85rem 1.8rem;border-radius:999px}
 
 /* music */
-#mus{position:fixed;left:14px;bottom:14px;z-index:150;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:radial-gradient(circle at 35% 30%,#14634a,#06231a);color:var(--gold2);cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .8s}
-body:not(.locked) #mus{opacity:1;pointer-events:auto}
+#mus{position:fixed;left:14px;bottom:14px;z-index:150;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:radial-gradient(circle at 35% 30%,#14634a,#06231a);color:var(--gold2);cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:1;transition:opacity .8s}
+#intro~#mus,body>#mus{z-index:300}
 #mus svg{width:22px;height:22px}
 #mus .eq{display:flex;gap:3px;align-items:flex-end;height:18px}
 #mus .eq i{width:3px;background:var(--gold2);border-radius:2px;height:6px;animation:eq 1s ease-in-out infinite}
@@ -523,7 +523,7 @@ html,body{overflow-x:clip;max-width:100%}
   }
   function startFilm(){
     intro.classList.add('playing');
-    vid.muted=false;vid.volume=.8;
+    vid.muted=true;
     var p=vid.play();
     if(p&&p.catch){p.catch(function(){vid.muted=true;var q=vid.play();if(q&&q.catch)q.catch(function(){intro.classList.add('reveal');setTimeout(unlock,2500)})})}
     // failsafe: never trap a guest if the film stalls or cannot play
@@ -587,14 +587,28 @@ html,body{overflow-x:clip;max-width:100%}
     var a=document.getElementById('bgm'),b=document.getElementById('mus'),want=true;
     function sync(){b.classList.toggle('on',!a.paused);b.classList.toggle('off',a.paused)}
     function play(){a.volume=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});var v=0;var f=setInterval(function(){v=Math.min(.6,v+.02);a.volume=v;if(v>=.6)clearInterval(f)},120);sync()}
-    window.__bgmPrime=function(){try{a.muted=true;var q=a.play();if(q&&q.then)q.then(function(){a.pause();a.currentTime=0;a.muted=false}).catch(function(){a.muted=false});else{a.pause();a.muted=false}}catch(e){a.muted=false}};
-    window.__bgmStart=function(){if(want){a.muted=false;play()}};
+    window.__bgmPrime=function(){if(!a.paused)return;try{a.muted=true;var q=a.play();if(q&&q.then)q.then(function(){a.pause();a.currentTime=0;a.muted=false}).catch(function(){a.muted=false});else{a.pause();a.muted=false}}catch(e){a.muted=false}};
+    window.__bgmStart=function(){if(want&&a.paused){a.muted=false;play()}};
     b.addEventListener('click',function(){if(a.paused){want=true;play()}else{want=false;a.pause()}sync()});
     a.addEventListener('play',sync);a.addEventListener('pause',sync);
     document.addEventListener('visibilitychange',function(){if(document.hidden)a.pause();else if(want&&document.body.className.indexOf('locked')<0)a.play().catch(function(){})});
   })();
 
   (function(){var n=document.querySelector('nav'),b=document.getElementById('mnu');b.addEventListener('click',function(){n.classList.toggle('open');b.textContent=n.classList.contains('open')?'✕':'☰'});n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){n.classList.remove('open');b.textContent='☰'})})})();
+
+  (function(){
+    var a=document.getElementById('bgm'),started=false;
+    function go(){if(started)return;started=true;a.muted=false;a.volume=0;var pr=a.play();
+      if(pr&&pr.catch)pr.catch(function(){started=false});
+      var v=0,f=setInterval(function(){v=Math.min(.6,v+.03);a.volume=v;if(v>=.6)clearInterval(f)},120)}
+    // try immediately on load (works where autoplay is allowed)
+    go();
+    // otherwise begin on the very first touch / click / key / scroll
+    ['pointerdown','touchstart','touchend','click','keydown','wheel'].forEach(function(ev){
+      document.addEventListener(ev,function h(){go();if(!a.paused)document.removeEventListener(ev,h)},{passive:true})});
+    a.addEventListener('pause',function(){});
+    a.addEventListener('playing',function(){started=true});
+  })();
 })();
 </script>
 </body>
