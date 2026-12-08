@@ -29,7 +29,7 @@ a{color:inherit}
 </head>
 <body class="locked">
 <div id="prog"></div>
-<audio id="bgm" src="music.mp3" loop preload="auto" playsinline></audio>
+<audio id="bgm" src="music.mp3" loop preload="auto" playsinline muted></audio>
 <button id="mus" class="off" type="button" aria-label="Toggle music"><span class="eq"><i></i><i></i><i></i><i></i></span></button>
 
 <style>
@@ -587,7 +587,7 @@ html,body{overflow-x:clip;max-width:100%}
     var a=document.getElementById('bgm'),b=document.getElementById('mus'),want=true;
     function sync(){b.classList.toggle('on',!a.paused);b.classList.toggle('off',a.paused)}
     function play(){a.volume=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});var v=0;var f=setInterval(function(){v=Math.min(.6,v+.02);a.volume=v;if(v>=.6)clearInterval(f)},120);sync()}
-    window.__bgmPrime=function(){if(!a.paused)return;try{a.muted=true;var q=a.play();if(q&&q.then)q.then(function(){a.pause();a.currentTime=0;a.muted=false}).catch(function(){a.muted=false});else{a.pause();a.muted=false}}catch(e){a.muted=false}};
+    window.__bgmPrime=function(){return;try{a.muted=true;var q=a.play();if(q&&q.then)q.then(function(){a.pause();a.currentTime=0;a.muted=false}).catch(function(){a.muted=false});else{a.pause();a.muted=false}}catch(e){a.muted=false}};
     window.__bgmStart=function(){if(want&&a.paused){a.muted=false;play()}};
     b.addEventListener('click',function(){if(a.paused){want=true;play()}else{want=false;a.pause()}sync()});
     a.addEventListener('play',sync);a.addEventListener('pause',sync);
@@ -597,17 +597,29 @@ html,body{overflow-x:clip;max-width:100%}
   (function(){var n=document.querySelector('nav'),b=document.getElementById('mnu');b.addEventListener('click',function(){n.classList.toggle('open');b.textContent=n.classList.contains('open')?'✕':'☰'});n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){n.classList.remove('open');b.textContent='☰'})})})();
 
   (function(){
-    var a=document.getElementById('bgm'),started=false;
-    function go(){if(started)return;started=true;a.muted=false;a.volume=0;var pr=a.play();
-      if(pr&&pr.catch)pr.catch(function(){started=false});
-      var v=0,f=setInterval(function(){v=Math.min(.6,v+.03);a.volume=v;if(v>=.6)clearInterval(f)},120)}
-    // try immediately on load (works where autoplay is allowed)
-    go();
-    // otherwise begin on the very first touch / click / key / scroll
-    ['pointerdown','touchstart','touchend','click','keydown','wheel'].forEach(function(ev){
-      document.addEventListener(ev,function h(){go();if(!a.paused)document.removeEventListener(ev,h)},{passive:true})});
-    a.addEventListener('pause',function(){});
-    a.addEventListener('playing',function(){started=true});
+    var a=document.getElementById('bgm'),unmuted=false;
+    function fade(){var v=0;a.volume=0;var f=setInterval(function(){v=Math.min(.6,v+.03);a.volume=v;if(v>=.6)clearInterval(f)},120)}
+    function sound(){ // make audible
+      if(unmuted)return;
+      a.volume=0;a.muted=false;
+      var pr=a.paused?a.play():null;
+      if(pr&&pr.catch)pr.catch(function(){});
+      unmuted=true;fade()}
+    function boot(){
+      a.volume=1;a.muted=true;
+      var tries=0;(function mp(){var q=a.play();
+        if(q&&q.then)q.then(function(){
+          // playing silently; try to make it audible straight away (works where autoplay with sound is allowed)
+          a.volume=0;a.muted=false;
+          setTimeout(function(){
+            if(a.paused){a.volume=1;a.muted=true;var r=a.play();if(r&&r.catch)r.catch(function(){})}
+            else{unmuted=true;fade()}
+          },350)
+        }).catch(function(){if(tries++<8)setTimeout(mp,400)})})()
+    }
+    boot();
+    ['pointerdown','touchstart','touchend','click','keydown','wheel','scroll'].forEach(function(ev){
+      document.addEventListener(ev,function h(){sound();if(unmuted)document.removeEventListener(ev,h)},{passive:true})});
   })();
 })();
 </script>
