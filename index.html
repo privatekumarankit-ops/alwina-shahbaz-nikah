@@ -29,13 +29,13 @@ a{color:inherit}
 </head>
 <body class="locked">
 <div id="prog"></div>
-<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<audio id="bgm" src="music.mp3" loop preload="auto" playsinline></audio>
 <button id="mus" class="off" type="button" aria-label="Toggle music"><span class="eq"><i></i><i></i><i></i><i></i></span></button>
 
 <style>
 .arch .slides{position:absolute;inset:0;clip-path:url(#archclip);background:#fdf4e5}
-.arch .slide{position:absolute;inset:0;opacity:0;background:var(--bg);transition:opacity 1.6s ease}
-.arch .slide.on{opacity:1}
+.arch .slide{position:absolute;inset:0;opacity:0;background:var(--bg);transition:opacity .5s ease}
+.arch .slide.on{opacity:1;transition:opacity .9s ease .3s}
 .arch .slide i{position:absolute;inset:0;background-image:var(--img);background-repeat:no-repeat;background-size:var(--sz);background-position:var(--pos);
 -webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 9%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 9%);mask-composite:intersect}
 .arch .cres{z-index:2;position:absolute;top:14%;left:50%;width:9%;height:auto;transform:translateX(-50%)}
@@ -461,6 +461,29 @@ html,body{overflow-x:clip;max-width:100%}
   .ev .acts{flex-wrap:wrap}
   h2{line-height:1.15}
 }
+
+/* ===== MOBILE PERFORMANCE ===== */
+@media (max-width:820px),(pointer:coarse){
+  .hero,.count,.venue,footer{animation:none!important}
+  nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(6,35,26,.97)!important}
+  .hero .names,.script.names,.face.f .script,.std h2{animation:none!important;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--gold2)}
+  .std h2{color:var(--em2)!important}
+  .face.b .n{animation:none}
+  .arch{animation:none!important}
+  .count .box,.count .cd>div,#cd>div,.clock>div{animation:none!important}
+  .btn::after,.glint{display:none!important}
+  .hero::after,.count::after,.venue::after{display:none}
+  .spk{animation-duration:4s}
+  .mq .tr{will-change:transform;animation-duration:30s}
+  .mq span::after{animation:none}
+  .reveal,.rl,.rr,.rz{will-change:opacity,transform}
+  .arch .slide{will-change:opacity}
+  .face{will-change:transform}
+  .flip{filter:none;box-shadow:0 18px 30px rgba(8,41,30,.3)}
+  .hero .txt>*{animation-duration:.6s}
+  #prog{box-shadow:none}
+  .ev:hover{transform:none;box-shadow:none}
+}
 </style>
 <div class="mq " aria-hidden="true"><div class="tr"><span class="">Join us in celebrating</span><span class="ar">مبارك</span><span class="">Md. Faiyazuddin Khan &amp; Family</span><span class="">Patna · January 2027</span><span class="">With love &amp; duas</span><span class="ar">إن شاء الله</span><span class="">Join us in celebrating</span><span class="ar">مبارك</span><span class="">Md. Faiyazuddin Khan &amp; Family</span><span class="">Patna · January 2027</span><span class="">With love &amp; duas</span><span class="ar">إن شاء الله</span><span class="">Join us in celebrating</span><span class="ar">مبارك</span><span class="">Md. Faiyazuddin Khan &amp; Family</span><span class="">Patna · January 2027</span><span class="">With love &amp; duas</span><span class="ar">إن شاء الله</span><span class="">Join us in celebrating</span><span class="ar">مبارك</span><span class="">Md. Faiyazuddin Khan &amp; Family</span><span class="">Patna · January 2027</span><span class="">With love &amp; duas</span><span class="ar">إن شاء الله</span></div></div>
 <section class="contact" id="contact">
@@ -488,12 +511,13 @@ html,body{overflow-x:clip;max-width:100%}
   fit();window.addEventListener('resize',fit);
   // floating gold dust
   var dust=document.getElementById('dust');
-  for(var k=0;k<26;k++){var b=document.createElement('b'),sz=2+Math.random()*4;
+  for(var k=0,DN=matchMedia('(max-width:820px)').matches?12:26;k<DN;k++){var b=document.createElement('b'),sz=2+Math.random()*4;
     b.style.cssText='left:'+(Math.random()*100)+'%;width:'+sz+'px;height:'+sz+'px;animation-duration:'+(7+Math.random()*9)+'s;animation-delay:-'+(Math.random()*12)+'s;--dx:'+((Math.random()-.5)*60)+'px';
     dust.appendChild(b)}
   function unlock(){
     if(finished)return;finished=true;
     intro.classList.add('done');
+    setTimeout(function(){if(finished){intro.style.display='none';try{vid.pause()}catch(e){}}},2000);
     try{window.__bgmStart&&window.__bgmStart()}catch(e){}
     setTimeout(function(){body.classList.remove('locked');window.scrollTo(0,0)},800);
   }
@@ -506,12 +530,12 @@ html,body{overflow-x:clip;max-width:100%}
     setTimeout(function(){if(!finished&&vid.currentTime<.5){intro.classList.add('reveal');setTimeout(unlock,2000)}},6000);
     setTimeout(unlock,22000);
   }
-  document.getElementById('tapbtn').addEventListener('click',startFilm);
+  document.getElementById('tapbtn').addEventListener('click',function(){try{window.__bgmPrime&&window.__bgmPrime()}catch(e){}startFilm()});
   vid.addEventListener('timeupdate',function(){if(vid.currentTime>5.2)intro.classList.add('reveal')});
   vid.addEventListener('ended',function(){intro.classList.add('reveal');setTimeout(unlock,3000)});
   vid.addEventListener('error',function(){if(intro.classList.contains('playing')){intro.classList.add('reveal');setTimeout(unlock,2000)}});
   document.getElementById('replay').addEventListener('click',function(){
-    window.scrollTo(0,0);body.classList.add('locked');finished=false;
+    window.scrollTo(0,0);body.classList.add('locked');finished=false;intro.style.display='';
     intro.classList.remove('done','playing','reveal');vid.pause();vid.currentTime=0;
   });
   // hero illustration slideshow (4 variants)
@@ -548,7 +572,7 @@ html,body{overflow-x:clip;max-width:100%}
     addEventListener('scroll',sc,{passive:true});sc();
     // sparkles in dark sections
     document.querySelectorAll('.hero,.count,.venue').forEach(function(sec){
-      for(var i=0;i<14;i++){var e=document.createElement('i');e.className='spk';e.textContent=i%2?'✦':'✧';
+      var NS=matchMedia('(max-width:820px)').matches?5:14;for(var i=0;i<NS;i++){var e=document.createElement('i');e.className='spk';e.textContent=i%2?'✦':'✧';
         e.style.cssText='left:'+(Math.random()*96)+'%;top:'+(Math.random()*94)+'%;font-size:'+(8+Math.random()*14)+'px;animation-delay:'+(Math.random()*4)+'s;animation-duration:'+(2.6+Math.random()*3)+'s';sec.appendChild(e)}
       var g=document.createElement('div');g.className='glint';sec.appendChild(g)});
     // directional reveals
@@ -563,7 +587,8 @@ html,body{overflow-x:clip;max-width:100%}
     var a=document.getElementById('bgm'),b=document.getElementById('mus'),want=true;
     function sync(){b.classList.toggle('on',!a.paused);b.classList.toggle('off',a.paused)}
     function play(){a.volume=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});var v=0;var f=setInterval(function(){v=Math.min(.6,v+.02);a.volume=v;if(v>=.6)clearInterval(f)},120);sync()}
-    window.__bgmStart=function(){if(want)play()};
+    window.__bgmPrime=function(){try{a.muted=true;var q=a.play();if(q&&q.then)q.then(function(){a.pause();a.currentTime=0;a.muted=false}).catch(function(){a.muted=false});else{a.pause();a.muted=false}}catch(e){a.muted=false}};
+    window.__bgmStart=function(){if(want){a.muted=false;play()}};
     b.addEventListener('click',function(){if(a.paused){want=true;play()}else{want=false;a.pause()}sync()});
     a.addEventListener('play',sync);a.addEventListener('pause',sync);
     document.addEventListener('visibilitychange',function(){if(document.hidden)a.pause();else if(want&&document.body.className.indexOf('locked')<0)a.play().catch(function(){})});
